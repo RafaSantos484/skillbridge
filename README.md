@@ -8,6 +8,8 @@ This repository also holds the conventions for skills, the templates for issues 
 
 ```text
 .github/           Issue and pull request templates, and the child-issues workflow
+bin/skillbridge    Linux command-line skill manager
+tests/             Isolated installation and synchronization tests
 docs/              Repository documentation, indexed in docs/README.md
 skills/            One folder per skill, described in skills/README.md
 .gitignore         Files that Git does not track
@@ -22,7 +24,20 @@ LICENSE            MIT License
 
 ## Using a skill
 
-A skill is a folder under `skills/`. Read its `SKILL.md` first, and load a supporting file only when `SKILL.md` links to it. To use a skill, copy its folder to the place your agent reads skills from, or point the agent at its `SKILL.md`.
+From a Linux checkout, add its `bin` directory to your shell path and install a skill for your user. Keep the checkout available for future commands.
+
+```sh
+export PATH="$PWD/bin:$PATH"
+skillbridge list
+skillbridge install implement-and-review
+skillbridge status
+skillbridge sync
+skillbridge uninstall implement-and-review
+```
+
+`install NAME` installs or synchronizes one skill. `status [NAME]` shows one skill or all available and managed skills. After updating the checkout, use `sync [NAME]` to refresh one or all managed installations. `uninstall NAME` removes a managed skill and its Claude link. The CLI uses the checkout containing the executable, so it works from other working directories.
+
+See the [Linux installation guide](docs/repository/linux-installation.md) for requirements, agent discovery paths, conflict resolution and recovery. For manual use, read a skill’s `SKILL.md` and keep its supporting files beside it.
 
 ## Contributing
 

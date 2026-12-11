@@ -2,7 +2,7 @@
 
 ## Decision
 
-Prettier formats the repository. `npm run format` rewrites the files. `npm run format:check` lists the files that would change and writes nothing.
+Prettier formats the Markdown, JSON and YAML files of the repository. `npm run format` rewrites the files. Python files, such as `bin/skillbridge` and the tests, are outside Prettier, and no formatter or linter is configured for them. `npm run format:check` lists the files that would change and writes nothing.
 
 Prettier is pinned to an exact version in `package.json` and `package-lock.json`. Install it with `npm ci`. The settings are in `.prettierrc.json`, with `proseWrap` set to `preserve`, so a paragraph is not rewrapped. `.prettierignore` excludes `package-lock.json` and `node_modules/`.
 

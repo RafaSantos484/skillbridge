@@ -62,3 +62,5 @@ The workflow in `.github/workflows/child-issues.yml` links and closes child issu
 ## Formatting
 
 Install the formatter once with `npm ci`. Run `npm run format` to format the Markdown, JSON and YAML files with Prettier, and `npm run format:check` to list the files that would change. The repository has no validation script and no validation workflow, as [validation and CI](docs/repository/validation-and-ci.md) records.
+
+For installer changes on Linux, run `python3 -m unittest discover -s tests -v` from the checkout. See the [installation decision](docs/repository/linux-installation.md).
