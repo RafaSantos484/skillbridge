@@ -1,0 +1,111 @@
+name: Child issues
+
+# GitHub links and closes an issue from a closing keyword only when the pull
+# request targets the default branch. A child pull request targets its parent's
+# integration branch, so this workflow links the merged pull request to its
+# child issue (the issue's Development section) and closes the issue as
+# completed, unless it is already closed. It never closes the parent issue.
+# The workflow is described in CONTRIBUTING.md and docs/contribution/child-issues.md.
+#
+# `pull_request_target` runs the copy of this file on the pull request's base
+# branch and gives the job a token that can write issues. The job is safe only
+# while it checks out nothing, runs nothing from the repository, and hands every
+# pull request value to the script through `env`, never by expansion into it.
+on:
+  pull_request_target:
+    types:
+      - closed
+    branches:
+      - "integration/**"
+
+permissions:
+  issues: write
+  pull-requests: read
+
+jobs:
+  close:
+    name: Close child issue
+    # Merged, and not the pull request that brings `main` into the integration
+    # branch, which has no child issue.
+    if: >-
+      github.event.pull_request.merged == true &&
+      !(github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.head.ref == github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Link and close the child issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_NODE_ID: ${{ github.event.pull_request.node_id }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+        run: |
+          set -euo pipefail
+          fail() { echo "::error::$1"; exit 1; }
+
+          # Three sources must agree before an issue is touched: the parent
+          # named by the integration branch, the child the description
+          # declares, and the child the head branch carries. GitHub's own
+          # sub-issue relationship then has to confirm the pair.
+          [[ $BASE_REF =~ ^integration/([0-9]+)- ]] ||
+            fail "Base branch '$BASE_REF' is not integration/<parent>-<slug>."
+          parent=${BASH_REMATCH[1]}
+
+          declared=$(sed -nE 's/^Child issue: #([1-9][0-9]*)[[:space:]]*$/\1/p' <<< "$PR_BODY")
+          count=$(grep -c . <<< "$declared" || true)
+          [[ $count -eq 1 ]] ||
+            fail "Pull request #$PR_NUMBER must declare exactly one 'Child issue: #<number>' line; it declares $count."
+          child=$declared
+
+          [[ $HEAD_REF =~ ^(feat|fix|docs|test|refactor|chore)/${child}- ]] ||
+            fail "Head branch '$HEAD_REF' does not carry child issue #$child (<type>/$child-<slug>)."
+
+          issue=$(gh api graphql \
+            -f owner="${REPOSITORY%/*}" -f name="${REPOSITORY#*/}" -F number="$child" \
+            -f query='query($owner: String!, $name: String!, $number: Int!) {
+              repository(owner: $owner, name: $name) {
+                issue(number: $number) {
+                  id state
+                  parent { number repository { nameWithOwner } }
+                  subIssues { totalCount }
+                }
+              }
+            }' --jq '.data.repository.issue |
+              "\(.id) \(.state) \(.parent.number) \(.parent.repository.nameWithOwner) \(.subIssues.totalCount)"') ||
+            fail "#$child is not an issue of $REPOSITORY."
+          read -r issue_id state actual_parent parent_repo sub_issues <<< "$issue"
+
+          [[ $actual_parent == "$parent" && $parent_repo == "$REPOSITORY" ]] ||
+            fail "Issue #$child is not a sub-issue of #$parent in $REPOSITORY (its parent: $parent_repo#$actual_parent)."
+          [[ $sub_issues -eq 0 ]] ||
+            fail "Issue #$child has sub-issues of its own; a parent is closed by its own pull request."
+
+          linked=$(gh api graphql -f issue="$issue_id" -f pr="$PR_NODE_ID" \
+            -f query='mutation($issue: ID!, $pr: ID!) {
+              addCloseIssueReferences(input: {issueId: $issue, pullRequestIds: [$pr]}) {
+                issue {
+                  closedByPullRequestsReferences(first: 100, includeClosedPrs: true) {
+                    nodes { number }
+                  }
+                }
+              }
+            }' --jq '.data.addCloseIssueReferences.issue.closedByPullRequestsReferences.nodes[].number') ||
+            fail "Pull request #$PR_NUMBER could not be linked to #$child."
+          grep -qx "$PR_NUMBER" <<< "$linked" ||
+            fail "GitHub did not record pull request #$PR_NUMBER as linked to #$child."
+
+          # An issue that is already closed keeps the reason it has.
+          if [[ $state != CLOSED ]]; then
+            gh api graphql -f issue="$issue_id" \
+              -f query='mutation($issue: ID!) {
+                closeIssue(input: {issueId: $issue, stateReason: COMPLETED}) {
+                  issue { id }
+                }
+              }' > /dev/null ||
+              fail "Issue #$child could not be closed."
+          fi
+
+          echo "Pull request #$PR_NUMBER is linked to child issue #$child of #$parent."
