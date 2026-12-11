@@ -1,0 +1,52 @@
+---
+name: implement-and-review
+description: Coordinate implementation, independent review, corrections and follow-up verification when a user wants agents to examine a new or existing deliverable.
+---
+
+# Implement and review
+
+## Establish ownership and scope
+
+Act as coordinator. Establish the intended deliverable, acceptance criteria, applicable rules, authorized actions and any intentional deferrals from the user's request and primary materials. Ask for missing information when it affects a decision. Use the arrangement the user requests or infer the simplest one that fits. If the user authorizes no corrections, run the review and report without editing the deliverable.
+
+| Arrangement          | Initial implementation | Who handles corrections                                 |
+| -------------------- | ---------------------- | ------------------------------------------------------- |
+| Implement here       | Coordinator            | Coordinator                                             |
+| Delegate             | Assigned implementer   | Same implementer unless the coordinator takes ownership |
+| Review existing work | Already completed      | Coordinator unless another owner is assigned            |
+| Custom               | User's choice          | User's choice                                           |
+
+Assign a fresh reviewer for each independent round. This requires a separate context that can inspect the deliverable without inheriting the implementation conversation. A user can relay a brief to a separate session. Confirm how to return to that reviewer for follow-ups. Honor role and model selections the host supports. If a requested capability is unavailable, explain the affected step and seek a supported arrangement before proceeding with that step.
+
+State the owners, scope and stopping rules briefly. By default run one independent round and allow up to three follow-up verdicts in it. The user can change that limit, set a smaller time or cost budget, require manual checkpoints, or authorize a bounded series of independent rounds with a stopping condition, collecting standing scope instructions then (see Close or continue). Existing authorization suffices within those bounds.
+
+## Identify the work
+
+Before implementing, identify or capture the starting state when possible. Give each reviewed or corrected deliverable a stable reference covering the actual materials, including pending edits and associated assets. Use an existing revision, a scoped snapshot or a retained export. For a mutable artifact, preserve a copy or identify its contents and check for drift before acting on a verdict. If it changed, establish which state the evidence covers and verify the current one.
+
+Implement or delegate the task with its requirements, source materials and permissions. Whenever ownership changes, the incoming owner reads the task and rules, inspects the actual deliverable and its dependencies, and checks its behavior or contents against the requirements before proposing changes. Treat a handoff report as leads. Record what was confirmed and what remains unknown. If the starting state is missing, review the current artifact directly and identify any change or regression claims that cannot be verified. Pause for missing material when it prevents meaningful assessment.
+
+## Open an independent round
+
+Keep a coordinator record outside the reviewer's materials. At each handoff save the round and phase, owners and session references, baseline and candidate references, follow-up count and remaining authorization. Append findings, responses, verdicts and user decisions as they occur. Use a private note or a resumable conversation record appropriate to the environment. Logical rounds count reviewers. Work revisions count changed deliverables. Several reviews can examine the same revision. Where authorized and consistent with host practice, temporary checkpoints may mark work revisions. Use the naming the user or the host project prescribes, or any plain sequence such as `iteration 1`, `iteration 2`, `iteration 3`. A label has no meaning of its own, so map each one in the record to its actual contents and the round it answers, if any.
+
+Start a fresh context with the [reviewer instructions](reviewer.md) and a neutral brief containing:
+
+- The original task, binding user decisions and deferrals, applicable rules, and what falls within scope.
+- Access to the full candidate and its stable reference, relevant inputs, baseline if known, and factual limitations on access or comparison.
+- Permitted validation, resource constraints and how to request missing source materials.
+
+Keep implementer explanations, earlier findings, follow-up discussions and predicted outcomes out of this brief. Carry forward the scope instructions recorded after earlier rounds, such as matters the user placed outside the review, as plain rules without the finding, verdict or reasoning that prompted them. If a rule cannot be stated without revealing a finding, ask the user how to phrase it. Prefer clean artifact views when shared notes, annotations, revision messages or workspace history reveal prior conclusions. Preserve documentation that belongs to the deliverable. Answer requests for evidence from primary materials. Record unavoidable exposure and its effect. If the reviewer inherited substantive conclusions, restart with a clean context or pause and let the user choose a qualified assessment.
+
+## Handle the verdict
+
+1. Record the reviewer's verdict against the exact candidate. Report the outcome, findings and validation gaps to the user. If approved, close the round. A user decision to stop or accept the remaining limitations also closes the round with the reviewer's actual verdict. So does a user ruling for the owner that settles every remaining disputed finding. Findings the ruling does not cover keep going through the cycle. If evidence is missing, obtain it within scope or pause with the specific blocker.
+2. Before assigning more work, apply the stopping rules in step 4. For findings needing action, send the correction owner the findings and reviewed state. Have the owner, an agent and not the user, read the full review and judge each finding on its merits before editing. The owner checks the claim against the current deliverable and the requirements, and does not accept a finding or its suggested fix by default. The owner decides whether the finding is valid and chooses the best correction for the requirement, which can differ from the reviewer's suggestion. For every valid finding, correct the deliverable, the same error elsewhere in it, and related material that would otherwise go stale, such as documentation, indexes or examples, within scope. Do not skip a finding silently. Return one forwardable response covering every ID: the owner's judgment of validity, the evidence, the correction or the reasoned disagreement, and why any alternative fix satisfies the requirement. Identify the changed artifacts, resulting state, checks and results, or why a relevant check was skipped. Preserve the original finding alongside the response.
+3. Return the responses, updated deliverable and comparison with the reviewed state to the **same reviewer in the same context**. Include decisions affecting this round. Count the resulting follow-up verdict, update each finding and route any new findings through the same cycle. Handle that verdict from step 1: report it, and close the round if it approves.
+4. Before another follow-up, check remaining authorization, cost and progress. Pause if the limit is exhausted, positions repeat without new evidence, or the choice requires a consequential change in scope, cost or accepted risk. The owner and the reviewer first try to settle a disagreement through the follow-up exchange of evidence. Escalate it only when they cannot reconcile it, and the user's decision is then final. Present each position with evidence, the unresolved impact and the specific decision needed. The user may side with the owner or with the reviewer, clarify a requirement, request another correction, extend a limit, accept a limitation or stop. A dispute about validity or about whether a fix is adequate can end in either direction. Record a ruling for the owner as the user's decision, separate from reviewer verification and from acceptance of a limitation, and keep the reviewer's concern in the report. Record acceptance separately from technical resolution. Return a clarification or changed deliverable to the reviewer when verification is needed and authorized.
+
+On interruption, recover the record, check the artifact reference, pending responses and remaining budget, and resume at the first unfinished handoff. A replacement correction owner studies the work as above. If the original review session is lost, preserve its last verdict and outstanding findings. Ask whether to restore the session, end with an incomplete round, or close it as interrupted and start a separately authorized fresh round. A fresh reviewer receives the neutral brief. Carry outstanding IDs from the interrupted round into the final report. After the fresh reviewer returns a verdict, the coordinator may link specific evidence from that review to an earlier finding and record who assessed it. A general approval leaves unaddressed IDs open.
+
+## Close or continue
+
+At round closure report the reviewed state, verdict, findings with their dispositions, corrections, evidence and unverified areas. Distinguish reviewer approval, a user ruling for the owner with the reviewer's retained concern, user acceptance with limitations, and incomplete verification. Record for the next brief any scope instructions the user gave during the round, such as matters outside the review. When a bounded series of rounds is authorized, collect standing scope instructions at that point. Ask for more only when pausing for the user anyway. The question never blocks a round that is already authorized. Recommend whether another independent perspective would address a specific remaining uncertainty. Repeated clean coverage of stable work gives little reason to spend another round. Start the next round only on user request or within remaining advance authorization and its stopping condition. Otherwise end with the final artifact reference, review history and outstanding decisions. On a pause, name the pending decision and the step that will resume.
