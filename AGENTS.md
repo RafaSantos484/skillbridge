@@ -4,7 +4,7 @@ These are the rules for everyone who changes this repository: human contributors
 
 ## What this repository is
 
-SkillBridge is a collection of agent skills. Each skill is a folder under `skills/` with a `SKILL.md` file. The repository also holds the conventions for skills, the templates and the workflow for changing the repository, and the documents that explain them.
+SkillBridge is a collection of agent skills. Each skill is a folder under `skills/` with a `SKILL.md` file. The repository also holds the conventions for skills, the templates and the workflow for changing the repository, the Linux command-line tool that installs the skills (`bin/skillbridge`, with its tests), and the documents that explain them.
 
 ## Rules
 

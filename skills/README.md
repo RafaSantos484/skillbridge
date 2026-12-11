@@ -38,4 +38,4 @@ Keep the instructions agent-agnostic, as the rule in AGENTS.md requires. Write t
 
 ## Versioning
 
-No versioning policy exists yet. The decision is deferred; see [deferred decisions](../docs/deferred-decisions.md).
+Installations track repository revisions and content digests. See [skill versioning](../docs/skill-policy/versioning.md).
